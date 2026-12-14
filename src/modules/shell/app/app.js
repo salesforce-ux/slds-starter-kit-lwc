@@ -8,7 +8,8 @@ import {
     persistAppId,
     DEFAULT_APP_ID,
 } from '../../../apps.config';
-import { toggleSLDS, activeSLDSVersion, STORAGE_KEY_SLDS_VERSION } from '../../../build/slds-loader';
+import { setSLDSVersion, activeSLDSVersion, SLDS_VERSION_CHANGE } from '../../../build/slds-loader';
+import { internalComponents } from '../../../internalFeatures';
 import Home from 'page/home';
 import IconTest from 'page/iconTest';
 import Contacts from 'page/contacts';
@@ -23,6 +24,7 @@ const ROUTE_COMPONENTS = {
     'page-contacts': Contacts,
     'page-contact-detail': ContactDetail,
     'page-builder': Builder,
+    ...internalComponents,
 };
 
 /** Derived from routes.config: component name → nav page id (includes navHighlight for child routes) */
@@ -128,8 +130,9 @@ export default class App extends LightningElement {
     }
 
     connectedCallback() {
-        this._restorePreferences();
         this._sldsVersion = activeSLDSVersion();
+        this._restorePreferences();
+        window.addEventListener(SLDS_VERSION_CHANGE, this._handleSldsVersionChanged);
         this.unsubscribe = subscribe((route) => {
             this.route = route;
             const newApp = route?.app ?? DEFAULT_APP_ID;
@@ -146,11 +149,9 @@ export default class App extends LightningElement {
     }
 
     _restorePreferences() {
-        const savedVersion = localStorage.getItem(STORAGE_KEY_SLDS_VERSION);
         const savedColorMode = localStorage.getItem(STORAGE_KEY_COLOR_MODE);
         const savedDarkMode = localStorage.getItem(STORAGE_KEY_DARK_MODE);
         const savedVerticalNav = localStorage.getItem(STORAGE_KEY_VERTICAL_NAV);
-        const version = savedVersion === '1' ? 1 : 2;
         let colorMode = 'light';
         if (savedColorMode && COLOR_MODES.has(savedColorMode)) {
             colorMode = savedColorMode;
@@ -163,7 +164,7 @@ export default class App extends LightningElement {
             localStorage.setItem(STORAGE_KEY_COLOR_MODE, colorMode);
             localStorage.removeItem(STORAGE_KEY_DARK_MODE);
         }
-        if (version !== 2 && colorMode === 'dark') {
+        if (this._sldsVersion !== 2 && colorMode === 'dark') {
             colorMode = 'light';
         }
         this._applyColorMode(colorMode);
@@ -196,20 +197,18 @@ export default class App extends LightningElement {
 
     disconnectedCallback() {
         this.unsubscribe?.();
+        window.removeEventListener(SLDS_VERSION_CHANGE, this._handleSldsVersionChanged);
         document.documentElement.classList.remove('builder-active');
         this._unbindSystemColorScheme();
     }
 
-    async _setSldsVersion(version) {
-        if (version === this._sldsVersion) return;
-        await toggleSLDS();
-        this._sldsVersion = activeSLDSVersion();
-        localStorage.setItem(STORAGE_KEY_SLDS_VERSION, String(this._sldsVersion));
+    _handleSldsVersionChanged = (event) => {
+        this._sldsVersion = event.detail;
         if (this._sldsVersion !== 2 && this._colorMode !== 'light') {
             this._applyColorMode('light');
             localStorage.setItem(STORAGE_KEY_COLOR_MODE, 'light');
         }
-    }
+    };
 
     handleColorModeChange(event) {
         const value = event.detail?.value;
@@ -222,7 +221,7 @@ export default class App extends LightningElement {
     handleSldsVersionChange(event) {
         const value = event.detail?.value;
         if (value !== 1 && value !== 2) return;
-        this._setSldsVersion(value);
+        setSLDSVersion(value);
     }
 
     handleVerticalNavChange(event) {

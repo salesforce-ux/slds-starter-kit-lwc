@@ -27,7 +27,7 @@ async function setup(hash, initial = '/console', saved = 'standard') {
     if (modules.has(file)) return modules.get(file);
     const module = new vm.SourceTextModule(await readFile(new URL(file), 'utf8'), {
       context, identifier: file,
-      initializeImportMeta: meta => { meta.env = { VITE_ROUTER_MODE: hash ? 'hash' : '' }; },
+      initializeImportMeta: meta => { meta.env = { VITE_ROUTER_MODE: hash ? 'hash' : '' }; meta.glob = () => ({}); },
     });
     modules.set(file, module);
     await module.link((specifier, parent) => load(new URL(specifier, parent.identifier).href));

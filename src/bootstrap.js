@@ -1,6 +1,6 @@
 import { createElement } from 'lwc';
 import App from 'shell/app';
-import { initSldsFromStorage, activeSldsLink } from './build/slds-loader.js';
+import { initSldsFromStorage } from './build/slds-loader.js';
 
 await initSldsFromStorage();
 
@@ -22,11 +22,6 @@ try {
     console.error('[LWC bootstrap] Failed to mount app:', err);
 }
 
-// Reveal the app once the active SLDS stylesheet has loaded.
-const link = activeSldsLink();
-if (link && !link.sheet) {
-    await new Promise((r) => { link.addEventListener('load', r, { once: true }); });
-}
 document.getElementById('app')?.classList.add('is-ready');
 
 // Preload icon template modules so they're likely ready when the first icons render.

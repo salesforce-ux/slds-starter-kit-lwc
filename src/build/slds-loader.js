@@ -17,13 +17,16 @@ const slds2CssUrl = new URL(
     import.meta.url
 ).href;
 
-export const STORAGE_KEY_SLDS_VERSION = 'slds-ui-slds-version';
+const STORAGE_KEY_SLDS_VERSION = 'slds-ui-slds-version';
+export const SLDS_VERSION_CHANGE = 'starter-kit-slds-version-change';
 
 const SLDS2_KEY = 'slds-plus';
 const SLDS1_KEY = 'salesforce-lightning-design-system';
 
-/** @type {Promise<string> | null} */
+/** @type {Promise<string | null> | null} */
 let slds1UrlPromise = null;
+let requestedVersion;
+const stylesReady = new WeakMap();
 
 function getLink(key) {
     return document.querySelector(`link[data-slds="${key}"]`);
@@ -37,6 +40,10 @@ function ensureLink(key, href, media = 'not all') {
         link.media = media;
         link.setAttribute('data-slds', key);
         link.href = href;
+        stylesReady.set(link, new Promise((resolve) => {
+            link.addEventListener('load', () => resolve(true), { once: true });
+            link.addEventListener('error', () => resolve(false), { once: true });
+        }));
         document.head.appendChild(link);
     } else if (href && link.getAttribute('href') !== href) {
         link.href = href;
@@ -46,13 +53,18 @@ function ensureLink(key, href, media = 'not all') {
 
 /**
  * Resolves the SLDS1 CSS asset URL and ensures a <link> exists.
- * @returns {Promise<HTMLLinkElement>}
+ * @returns {Promise<HTMLLinkElement | null>}
  */
 export function ensureSlds1Loaded() {
     if (!slds1UrlPromise) {
-        slds1UrlPromise = import('./slds/slds1-url.js').then((m) => m.default);
+        slds1UrlPromise = import('./slds/slds1-url.js')
+            .then((module) => module.default)
+            .catch(() => {
+                slds1UrlPromise = null;
+                return null;
+            });
     }
-    return slds1UrlPromise.then((href) => ensureLink(SLDS1_KEY, href));
+    return slds1UrlPromise.then((href) => href ? ensureLink(SLDS1_KEY, href) : null);
 }
 
 /**
@@ -60,47 +72,33 @@ export function ensureSlds1Loaded() {
  * Call from src/index.js before mounting LWC (top-level await).
  */
 export async function initSldsFromStorage() {
-    const saved = localStorage.getItem(STORAGE_KEY_SLDS_VERSION);
-    if (saved === '1') {
-        const slds2Link = ensureLink(SLDS2_KEY, slds2CssUrl);
-        const slds1Link = await ensureSlds1Loaded();
-        slds1Link.media = 'all';
-        slds2Link.media = 'not all';
-    } else {
-        ensureLink(SLDS2_KEY, slds2CssUrl, 'all');
+    const version = localStorage.getItem(STORAGE_KEY_SLDS_VERSION) === '1' ? 1 : 2;
+    const slds2 = ensureLink(SLDS2_KEY, slds2CssUrl, version === 2 ? 'all' : 'not all');
+    const active = (version === 1 && await ensureSlds1Loaded()) || slds2;
+    active.media = 'all';
+    if (!await stylesReady.get(active) && active !== slds2) {
+        active.remove();
+        slds2.media = 'all';
+        await stylesReady.get(slds2);
     }
 }
 
-export function activateSLDS2() {
-    const slds2 = getLink(SLDS2_KEY);
-    const slds1 = getLink(SLDS1_KEY);
-    if (slds2) slds2.media = 'all';
-    if (slds1) slds1.media = 'not all';
-}
+export async function setSLDSVersion(version) {
+    requestedVersion = version;
+    if (version === activeSLDSVersion()) return;
 
-/**
- * @returns {Promise<void>}
- */
-export async function activateSLDS1() {
-    const slds1 = await ensureSlds1Loaded();
-    const slds2 = getLink(SLDS2_KEY);
-    if (slds2) slds2.media = 'not all';
-    slds1.media = 'all';
-}
-
-/**
- * @returns {Promise<void>}
- */
-export async function toggleSLDS() {
-    const slds2 = getLink(SLDS2_KEY);
-    if (!slds2) return;
-
-    const usingSlds2 = slds2.media !== 'not all';
-    if (usingSlds2) {
-        await activateSLDS1();
-    } else {
-        activateSLDS2();
+    const next = version === 1 ? await ensureSlds1Loaded() : ensureLink(SLDS2_KEY, slds2CssUrl);
+    if (!next || !await stylesReady.get(next)) {
+        next?.remove();
+        return;
     }
+    if (requestedVersion !== version || version === activeSLDSVersion()) return;
+
+    const previous = getLink(version === 1 ? SLDS2_KEY : SLDS1_KEY);
+    if (previous) previous.media = 'not all';
+    next.media = 'all';
+    localStorage.setItem(STORAGE_KEY_SLDS_VERSION, String(version));
+    window.dispatchEvent(new CustomEvent(SLDS_VERSION_CHANGE, { detail: version }));
 }
 
 export function activeSLDSVersion() {
@@ -110,9 +108,4 @@ export function activeSLDSVersion() {
 
 export function preloadSlds1() {
     ensureSlds1Loaded();
-}
-
-export function activeSldsLink() {
-    const slds2 = getLink(SLDS2_KEY);
-    return slds2 && slds2.media !== 'not all' ? slds2 : getLink(SLDS1_KEY);
 }

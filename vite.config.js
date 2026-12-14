@@ -1,24 +1,34 @@
 import { defineConfig } from 'vite';
+import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'node:url';
 import lwc from 'vite-plugin-lwc';
 import {
   resolveIconTemplatesPlugin,
-  iconTemplateExcludeDirs,
+  getIconTemplateExcludeDirs,
   iconTemplateAliases,
 } from './vite-plugins/icon-templates.js';
 
-/** LBC ships templates that trip many LWC diagnostics; app code cannot fix those. */
-const LBC_UNDER_NODE_MODULES = /node_modules[/\\]lightning-base-components[/\\]/;
+// Optional; registered only when present.
+const INTERNAL_MODULES_DIR = path.resolve('./src/internal/modules');
+const internalModuleDirs = fs.existsSync(INTERNAL_MODULES_DIR)
+  ? [{ dir: INTERNAL_MODULES_DIR }]
+  : [];
 
-function isLightningBaseComponentsLwcRollupWarning(warning) {
-  const locFile = warning.loc?.file ?? '';
-  const id = warning.id ?? '';
-  const message = warning.message ?? '';
-  return (
-    LBC_UNDER_NODE_MODULES.test(String(locFile)) ||
-    LBC_UNDER_NODE_MODULES.test(String(id)) ||
-    LBC_UNDER_NODE_MODULES.test(String(message))
-  );
+const internalConfigPath = path.resolve('./src/internal/vite.config.js');
+const internalConfig = fs.existsSync(internalConfigPath)
+  ? await import(pathToFileURL(internalConfigPath).href)
+  : null;
+const lbcRoot = internalConfig?.lbcRoot ?? path.resolve('./node_modules/lightning-base-components');
+const knownLbcTemplateDiagnostics = /@lwc\/rollup-plugin: LWC(?:1057|1137|1145|1149):/;
+
+function isLbcSource(value) {
+  const source = String(value).replaceAll('\\', '/');
+  return source.includes(lbcRoot.replaceAll('\\', '/') + '/');
+}
+
+function isKnownLbcTemplateWarning(message, ...sources) {
+  return knownLbcTemplateDiagnostics.test(message) && [message, ...sources].some(isLbcSource);
 }
 
 function suppressLbcLwcLoggerNoisePlugin() {
@@ -28,12 +38,12 @@ function suppressLbcLwcLoggerNoisePlugin() {
       const { logger } = config;
       const origWarn = logger.warn.bind(logger);
       logger.warn = (msg, options) => {
-        if (LBC_UNDER_NODE_MODULES.test(String(msg))) return;
+        if (isKnownLbcTemplateWarning(msg)) return;
         origWarn(msg, options);
       };
       const origWarnOnce = logger.warnOnce.bind(logger);
       logger.warnOnce = (msg, options) => {
-        if (LBC_UNDER_NODE_MODULES.test(String(msg))) return;
+        if (isKnownLbcTemplateWarning(msg)) return;
         origWarnOnce(msg, options);
       };
     },
@@ -44,20 +54,21 @@ export default defineConfig({
   base: './',
   plugins: [
     suppressLbcLwcLoggerNoisePlugin(),
-    resolveIconTemplatesPlugin(),
+    resolveIconTemplatesPlugin(lbcRoot),
+    ...(internalConfig?.plugins ?? []),
     lwc({
       modules: [
         {
           dir: path.resolve('./src/modules'),
         },
+        ...internalModuleDirs,
         {
           name: '@salesforce/gate/bc.260.enableComboboxElementInternals',
           path: path.resolve('./src/build/shim/gateComboboxElementInternalsClosed.js'),
         },
-        {
-          npm: 'lightning-base-components',
-        },
+        { npm: lbcRoot },
       ],
+      ...internalConfig?.compilerOptions,
       disableSyntheticShadowSupport: false,
       enableDynamicComponents: true,
       exclude: [
@@ -69,14 +80,14 @@ export default defineConfig({
         /(salesforce-lightning-design-system\.min\.css|slds2\.cosmos\.css)(\?.*)?$/,
         // Global styles loaded via new URL() pattern must also bypass LWC plugin
         /\/styles\/global\.css(\?.*)?$/,
-        ...iconTemplateExcludeDirs,
+        ...getIconTemplateExcludeDirs(lbcRoot),
       ],
     }),
   ],
   build: {
     rollupOptions: {
       onwarn(warning, defaultHandler) {
-        if (isLightningBaseComponentsLwcRollupWarning(warning)) return;
+        if (isKnownLbcTemplateWarning(warning.message, warning.loc?.file, warning.id)) return;
         defaultHandler(warning);
       },
     },

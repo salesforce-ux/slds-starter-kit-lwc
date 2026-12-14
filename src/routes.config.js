@@ -1,3 +1,5 @@
+import { internalRoutes } from './internalFeatures.js';
+
 /**
  * Single source of truth for app routes.
  * Consumed by router.js (matching, titles) and app (nav maps, nav items).
@@ -46,4 +48,5 @@ export const routes = [
     title: 'Builder',
     app: 'builder',
   },
+  ...internalRoutes,
 ];

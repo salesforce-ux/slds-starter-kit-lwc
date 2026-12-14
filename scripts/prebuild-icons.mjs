@@ -11,25 +11,29 @@ import { compile } from '@lwc/template-compiler';
 import fs from 'fs';
 import path from 'path';
 
+const internalConfigPath = new URL('../src/internal/build-config.mjs', import.meta.url);
+const internalConfig = fs.existsSync(internalConfigPath) ? await import(internalConfigPath.href) : null;
+const lbcRoot = internalConfig?.lbcRoot ?? path.resolve('node_modules/lightning-base-components');
+
 const ICON_SETS = [
     {
         name: 'utility',
-        dir: 'node_modules/lightning-base-components/src/lightning/iconSvgTemplatesUtility/buildTemplates/utility',
+        dir: path.join(lbcRoot, 'src/lightning/iconSvgTemplatesUtility/buildTemplates/utility'),
         output: 'src/build/generated/iconSvgUtility.js',
     },
     {
         name: 'standard',
-        dir: 'node_modules/lightning-base-components/src/lightning/iconSvgTemplatesStandard/buildTemplates/standard',
+        dir: path.join(lbcRoot, 'src/lightning/iconSvgTemplatesStandard/buildTemplates/standard'),
         output: 'src/build/generated/iconSvgStandard.js',
     },
     {
         name: 'doctype',
-        dir: 'node_modules/lightning-base-components/src/lightning/iconSvgTemplatesDoctype/buildTemplates/doctype',
+        dir: path.join(lbcRoot, 'src/lightning/iconSvgTemplatesDoctype/buildTemplates/doctype'),
         output: 'src/build/generated/iconSvgDoctype.js',
     },
     {
         name: 'action',
-        dir: 'node_modules/lightning-base-components/src/lightning/iconSvgTemplatesAction/buildTemplates/action',
+        dir: path.join(lbcRoot, 'src/lightning/iconSvgTemplatesAction/buildTemplates/action'),
         output: 'src/build/generated/iconSvgAction.js',
     },
 ];
