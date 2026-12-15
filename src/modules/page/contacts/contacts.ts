@@ -1,8 +1,16 @@
+import type { Contact } from 'data/contacts';
+import type { AppEvent, SortDirection } from '../../../events';
 import { LightningElement } from 'lwc';
 import { navigate } from '../../../router';
 import { getAllContacts } from 'data/contacts';
 
-const COLUMNS = [
+const COLUMNS: {
+    label?: string;
+    fieldName?: keyof Contact;
+    type?: string;
+    sortable?: boolean;
+    typeAttributes?: object;
+}[] = [
     {
         label: 'Name',
         fieldName: 'name',
@@ -32,9 +40,9 @@ const COLUMNS = [
 
 export default class Contacts extends LightningElement {
     columns = COLUMNS;
-    data = [];
-    sortedBy = 'name';
-    sortedDirection = 'asc';
+    data: Contact[] = [];
+    sortedBy: keyof Contact = 'name';
+    sortedDirection: SortDirection = 'asc';
     searchTerm = '';
 
     connectedCallback() {
@@ -65,11 +73,11 @@ export default class Contacts extends LightningElement {
         return text;
     }
 
-    handleSearch(event) {
+    handleSearch(event: AppEvent<'search'>) {
         this.searchTerm = event.detail.value;
     }
 
-    handleSort(event) {
+    handleSort(event: AppEvent<'sort'>) {
         const { fieldName, sortDirection } = event.detail;
         const clonedData = [...this.data];
         const sortKey = fieldName;
@@ -93,7 +101,7 @@ export default class Contacts extends LightningElement {
         this.sortedDirection = sortDirection;
     }
 
-    handleRowAction(event) {
+    handleRowAction(event: AppEvent<'rowaction'>) {
         const action = event.detail.action;
         const row = event.detail.row;
 

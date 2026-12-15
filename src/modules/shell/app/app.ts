@@ -1,3 +1,5 @@
+import type { ResolvedRoute } from '../../../contracts';
+import type { AppEvent } from '../../../events';
 import { LightningElement } from 'lwc';
 import { subscribe, navigate, linkHref } from '../../../router';
 import { routes } from '../../../routes.config';
@@ -49,7 +51,9 @@ const COLOR_MODES = new Set(['light', 'dark', 'system']);
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
 
 export default class App extends LightningElement {
-    route;
+    unsubscribe?: () => void;
+
+    route: ResolvedRoute;
     _sldsVersion = 2;
     _colorMode = 'light';
     _verticalNav = false;
@@ -202,7 +206,7 @@ export default class App extends LightningElement {
         this._unbindSystemColorScheme();
     }
 
-    _handleSldsVersionChanged = (event) => {
+    _handleSldsVersionChanged = (event: AppEvent<'starter-kit-slds-version-change'>) => {
         this._sldsVersion = event.detail;
         if (this._sldsVersion !== 2 && this._colorMode !== 'light') {
             this._applyColorMode('light');
@@ -210,7 +214,7 @@ export default class App extends LightningElement {
         }
     };
 
-    handleColorModeChange(event) {
+    handleColorModeChange(event: AppEvent<'colormodechange'>) {
         const value = event.detail?.value;
         if (!COLOR_MODES.has(value)) return;
         if (value !== 'light' && this._sldsVersion !== 2) return;
@@ -218,25 +222,25 @@ export default class App extends LightningElement {
         localStorage.setItem(STORAGE_KEY_COLOR_MODE, value);
     }
 
-    handleSldsVersionChange(event) {
+    handleSldsVersionChange(event: AppEvent<'sldsversionchange'>) {
         const value = event.detail?.value;
         if (value !== 1 && value !== 2) return;
         setSLDSVersion(value);
     }
 
-    handleVerticalNavChange(event) {
+    handleVerticalNavChange(event: AppEvent<'verticalnavchange'>) {
         const value = Boolean(event.detail?.value);
         this._verticalNav = value;
         localStorage.setItem(STORAGE_KEY_VERTICAL_NAV, String(this._verticalNav));
     }
 
-    handleNavNavigate(event) {
+    handleNavNavigate(event: AppEvent<'navigate'>) {
         const page = event.detail?.page;
         const path = page ? NAV_PAGE_TO_PATH[page] : '/';
         navigate(path);
     }
 
-    handleAppSwitch(event) {
+    handleAppSwitch(event: AppEvent<'appswitch'>) {
         const appId = event.detail?.app;
         const target = getAppById(appId);
         if (!target) return;
@@ -253,7 +257,7 @@ export default class App extends LightningElement {
         navigate(target.defaultPath);
     }
 
-    handlePanelSelect(event) {
+    handlePanelSelect(event: AppEvent<'panelselect'>) {
         this.selectedPanel = event.detail?.name ?? this.selectedPanel;
         this.isPanelOpen = true;
     }

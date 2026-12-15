@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "deploy": "npm run build:gh-pages && gh-pages -d dist --nojekyll",
     "clean": "rm -rf dist .vite node_modules",
-    "test": "node --experimental-vm-modules --test tests/*.test.js"
+    "test": "node --experimental-vm-modules --test tests/*.test.js",
+    "typecheck": "tsc --noEmit"
   },
   "license": "SEE LICENSE IN LICENSE.txt",
   "type": "module",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@salesforce/afv-skills": "^1.31.0",
     "gh-pages": "^6.3.0",
+    "typescript": "~5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-lwc": "^4.1.0"
   },

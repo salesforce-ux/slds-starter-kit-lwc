@@ -1,4 +1,5 @@
-import { internalApps, internalPages } from './internalFeatures.js';
+import type { AppConfig } from './contracts';
+import { internalApps, internalPages } from './internalFeatures.ts';
 
 /**
  * Single source of truth for "apps" — a layer above routes.
@@ -9,17 +10,17 @@ import { internalApps, internalPages } from './internalFeatures.js';
  *   variant     - Navigation layout: "standard" (tabs) or "console" (object switcher)
  *   pathPrefix  - URL prefix that scopes the app's routes (e.g. /app, /console)
  *   defaultPath - Where to land when the app is opened from the App Launcher
- *   pages       - Ordered list of navPage ids (from routes.config.js) the app
+ *   pages       - Ordered list of navPage ids (from routes.config.ts) the app
  *                 surfaces in its primary navigation. Pages can be shared
  *                 across multiple apps.
  *
- * Routes themselves stay in routes.config.js with logical (un-prefixed) paths;
+ * Routes themselves stay in routes.config.ts with logical (un-prefixed) paths;
  * the router strips/prepends the active app's prefix on the way in/out.
  */
 
 export const APP_STORAGE_KEY = 'shell-current-app';
 
-export const apps = [
+export const apps: AppConfig[] = [
   {
     id: 'standard',
     label: 'Standard App',
@@ -65,7 +66,7 @@ for (const pages of internalPages) {
 
 export const DEFAULT_APP_ID = 'standard';
 
-export function getAppById(id) {
+export function getAppById(id: string) {
   return apps.find((a) => a.id === id) ?? null;
 }
 
@@ -73,7 +74,7 @@ export function getAppById(id) {
  * Find which app owns a logical path by longest matching prefix.
  * Returns null if no app prefix matches (e.g. bare "/").
  */
-export function getAppForPath(logicalPath) {
+export function getAppForPath(logicalPath: string) {
   if (!logicalPath) return null;
   const sorted = [...apps].sort(
     (a, b) => b.pathPrefix.length - a.pathPrefix.length
@@ -90,7 +91,7 @@ export function getAppForPath(logicalPath) {
 }
 
 /** Strip an app's prefix off a logical path. Returns "/" for the bare prefix. */
-export function stripAppPrefix(logicalPath, app) {
+export function stripAppPrefix(logicalPath: string, app: AppConfig | null) {
   if (!app) return logicalPath;
   if (logicalPath === app.pathPrefix) return '/';
   if (logicalPath.startsWith(`${app.pathPrefix}/`)) {
@@ -100,7 +101,7 @@ export function stripAppPrefix(logicalPath, app) {
 }
 
 /** Prepend an app's prefix to a logical path. "/" becomes the bare prefix. */
-export function withAppPrefix(logicalPath, app) {
+export function withAppPrefix(logicalPath: string, app: AppConfig | null) {
   if (!app) return logicalPath;
   if (logicalPath === '/' || !logicalPath) return app.pathPrefix;
   return `${app.pathPrefix}${logicalPath}`;
@@ -116,7 +117,7 @@ export function getPersistedAppId() {
   }
 }
 
-export function persistAppId(id) {
+export function persistAppId(id: string) {
   try {
     localStorage.setItem(APP_STORAGE_KEY, id);
   } catch {

@@ -1,9 +1,13 @@
+import type { ValueChangeEvent, EventDetails } from '../../../events';
 import { shouldHandleLink } from '../../../router';
 import { LightningElement, api } from 'lwc';
 
 const VARIANT_CONSOLE = 'console';
 
 export default class GlobalNavigation extends LightningElement {
+    _focusOnNextRender: 'waffle' | 'object' | null = null;
+    _handleDocumentClickBound?: (event: MouseEvent) => void;
+
     @api currentPage = 'home';
     @api navItems = [];
     @api appItems = [];
@@ -117,7 +121,7 @@ export default class GlobalNavigation extends LightningElement {
         this.isWaffleMenuOpen = false;
         const appId = event.currentTarget.dataset.value;
         this.dispatchEvent(
-            new CustomEvent('appswitch', {
+            new CustomEvent<EventDetails['appswitch']>('appswitch', {
                 detail: { app: appId },
                 bubbles: true,
                 composed: true,
@@ -143,7 +147,7 @@ export default class GlobalNavigation extends LightningElement {
      * `lightning-menu-item` dispatches this with `bubbles: true` whenever the item
      * is activated by click or Space; we don't need a separate click handler.
      */
-    handleObjectSwitcherSelect(event) {
+    handleObjectSwitcherSelect(event: ValueChangeEvent<string>) {
         const page = event.detail?.value;
         if (!page) return;
         this.isObjectSwitcherOpen = false;
@@ -167,7 +171,7 @@ export default class GlobalNavigation extends LightningElement {
         }
         if (key === 'ArrowDown' || key === 'ArrowUp') {
             event.preventDefault();
-            const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+            const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
             const currentIndex = items.indexOf(event.target);
             if (currentIndex === -1) return;
             const nextIndex = key === 'ArrowDown'
@@ -204,37 +208,37 @@ export default class GlobalNavigation extends LightningElement {
     }
 
     _waffleMenuElement() {
-        return this.template.querySelector(
+        return this.template.querySelector<HTMLElement>(
             '.slds-context-bar__primary > .slds-no-hover .slds-dropdown'
         );
     }
 
     _objectSwitcherMenuItems() {
         return Array.from(
-            this.template.querySelectorAll(
+            this.template.querySelectorAll<HTMLElement>(
                 '.slds-context-bar__dropdown-trigger lightning-menu-item'
             )
         );
     }
 
     _focusWaffleTrigger() {
-        const trigger = this.template.querySelector(
+        const trigger = this.template.querySelector<HTMLElement>(
             '.slds-context-bar__primary > .slds-no-hover .slds-context-bar__icon-action lightning-dynamic-icon'
         );
         if (trigger?.focus) trigger.focus();
     }
 
     _focusObjectSwitcherTrigger() {
-        const trigger = this.template.querySelector(
+        const trigger = this.template.querySelector<HTMLElement>(
             '.slds-context-bar__dropdown-trigger lightning-button-icon'
         );
         if (trigger?.focus) trigger.focus();
     }
 
-    _dispatchNavigate(page) {
+    _dispatchNavigate(page: string) {
         if (!page) return;
         this.dispatchEvent(
-            new CustomEvent('navigate', {
+            new CustomEvent<EventDetails['navigate']>('navigate', {
                 detail: { page },
                 bubbles: true,
                 composed: true,
@@ -256,7 +260,7 @@ export default class GlobalNavigation extends LightningElement {
         const target = this._focusOnNextRender;
         this._focusOnNextRender = null;
         if (target === 'waffle') {
-            const first = this._waffleMenuElement()?.querySelector('[role="menuitem"]');
+            const first = this._waffleMenuElement()?.querySelector<HTMLElement>('[role="menuitem"]');
             if (first) setTimeout(() => first.focus(), 0);
         } else if (target === 'object') {
             const items = this._objectSwitcherMenuItems();
@@ -269,13 +273,13 @@ export default class GlobalNavigation extends LightningElement {
         const path = event.composedPath ? event.composedPath() : [];
 
         if (this.isWaffleMenuOpen) {
-            const waffle = this.template.querySelector('.slds-context-bar__primary > .slds-no-hover');
+            const waffle = this.template.querySelector<HTMLElement>('.slds-context-bar__primary > .slds-no-hover');
             if (waffle && !path.includes(waffle)) {
                 this.isWaffleMenuOpen = false;
             }
         }
         if (this.isObjectSwitcherOpen) {
-            const chevron = this.template.querySelector('.slds-context-bar__dropdown-trigger');
+            const chevron = this.template.querySelector<HTMLElement>('.slds-context-bar__dropdown-trigger');
             if (chevron && !path.includes(chevron)) {
                 this.isObjectSwitcherOpen = false;
             }

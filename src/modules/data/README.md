@@ -1,8 +1,8 @@
-# `data/`: Plain JavaScript modules
+# `data/`: TypeScript modules
 
 Use this namespace for shared helpers, fixtures, and static datasets that do not render UI. Import modules as `data/<name>`; they are not LWCs and have no `data-*` tag.
 
-For example, add `contacts/contacts.js` and import it from a page or UI component:
+For example, add `contacts/contacts.ts` and import it from a page or UI component:
 
 ```js
 import { getAllContacts } from 'data/contacts';

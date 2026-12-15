@@ -1,12 +1,13 @@
-import { internalRoutes } from './internalFeatures.js';
+import type { RouteConfig } from './contracts';
+import { internalRoutes } from './internalFeatures.ts';
 
 /**
  * Single source of truth for app routes.
- * Consumed by router.js (matching, titles) and app (nav maps, nav items).
+ * Consumed by router.ts (matching, titles) and app (nav maps, nav items).
  *
  * Fields:
  *   path       - URL pattern (use :param for dynamic segments). Logical, no app prefix.
- *   component  - LWC component name (must be registered in app.js ROUTE_COMPONENTS)
+ *   component  - LWC component name (must be registered in app.ts ROUTE_COMPONENTS)
  *   title      - Document title (string or (params) => string)
  *   navPage    - Id for nav active state and navigate({ page }) (omit to hide from nav)
  *   navLabel   - Label shown in nav bar and in the Console object switcher
@@ -14,7 +15,7 @@ import { internalRoutes } from './internalFeatures.js';
  *   navHighlight - Optional; nav page id to highlight when this route is active (for child routes that don't create a tab)
  */
 
-export const routes = [
+export const routes: RouteConfig[] = [
   {
     path: '/',
     component: 'page-home',

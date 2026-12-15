@@ -1,8 +1,16 @@
+import type { Contact } from 'data/contacts';
 import { LightningElement } from 'lwc';
 import { getCurrentRoute, navigate } from '../../../router';
 import { getContactById } from 'data/contacts';
 
-const DETAIL_FIELDS = [
+const DETAIL_FIELDS: {
+    key: string;
+    label: string;
+    fieldName: keyof Contact | 'mailingAddress';
+    type?: string;
+    component?: 'textarea';
+    fullWidth?: boolean;
+}[] = [
     { key: 'name', label: 'Full Name', fieldName: 'name' },
     { key: 'company', label: 'Account Name', fieldName: 'company' },
     { key: 'title', label: 'Title', fieldName: 'title' },
@@ -22,7 +30,7 @@ const ACTIVITY_ITEMS = [
 ];
 
 export default class ContactDetail extends LightningElement {
-    contact = null;
+    contact: Contact | null = null;
     isFollowing = false;
     activityItems = ACTIVITY_ITEMS;
 

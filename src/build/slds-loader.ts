@@ -1,3 +1,4 @@
+import type { SldsVersion, EventDetails } from '../events';
 /**
  * SLDS global stylesheets are loaded as <link rel="stylesheet"> tags.
  * Asset URLs use `new URL(..., import.meta.url)` so Vite emits hashed files and
@@ -23,13 +24,12 @@ export const SLDS_VERSION_CHANGE = 'starter-kit-slds-version-change';
 const SLDS2_KEY = 'slds-plus';
 const SLDS1_KEY = 'salesforce-lightning-design-system';
 
-/** @type {Promise<string | null> | null} */
-let slds1UrlPromise = null;
+let slds1UrlPromise: Promise<string | null> | null = null;
 let requestedVersion;
 const stylesReady = new WeakMap();
 
 function getLink(key) {
-    return document.querySelector(`link[data-slds="${key}"]`);
+    return document.querySelector<HTMLLinkElement>(`link[data-slds="${key}"]`);
 }
 
 function ensureLink(key, href, media = 'not all') {
@@ -57,7 +57,7 @@ function ensureLink(key, href, media = 'not all') {
  */
 export function ensureSlds1Loaded() {
     if (!slds1UrlPromise) {
-        slds1UrlPromise = import('./slds/slds1-url.js')
+        slds1UrlPromise = import('./slds/slds1-url.ts')
             .then((module) => module.default)
             .catch(() => {
                 slds1UrlPromise = null;
@@ -69,7 +69,7 @@ export function ensureSlds1Loaded() {
 
 /**
  * Bootstrap: insert SLDS2, then load SLDS1 only if storage requests version 1.
- * Call from src/index.js before mounting LWC (top-level await).
+ * Call from src/index.ts before mounting LWC (top-level await).
  */
 export async function initSldsFromStorage() {
     const version = localStorage.getItem(STORAGE_KEY_SLDS_VERSION) === '1' ? 1 : 2;
@@ -83,7 +83,7 @@ export async function initSldsFromStorage() {
     }
 }
 
-export async function setSLDSVersion(version) {
+export async function setSLDSVersion(version: SldsVersion) {
     requestedVersion = version;
     if (version === activeSLDSVersion()) return;
 
@@ -98,7 +98,7 @@ export async function setSLDSVersion(version) {
     if (previous) previous.media = 'not all';
     next.media = 'all';
     localStorage.setItem(STORAGE_KEY_SLDS_VERSION, String(version));
-    window.dispatchEvent(new CustomEvent(SLDS_VERSION_CHANGE, { detail: version }));
+    window.dispatchEvent(new CustomEvent<EventDetails['starter-kit-slds-version-change']>(SLDS_VERSION_CHANGE, { detail: version }));
 }
 
 export function activeSLDSVersion() {

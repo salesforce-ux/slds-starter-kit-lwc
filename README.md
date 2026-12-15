@@ -2,7 +2,7 @@
 
 A starter for prototyping Salesforce experiences, with SLDS 1/2 switching and dark mode previews. Build and preview locally, then publish a link to share your prototype.
 
-Built with Vite, Lightning Web Components (LWC), Salesforce Lightning Design System (SLDS), and Lightning Base Components.
+Built with TypeScript, Vite, Lightning Web Components (LWC), Salesforce Lightning Design System (SLDS), and Lightning Base Components.
 
 ## Get started
 

@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
@@ -41,8 +42,11 @@ async function setup({ failImport = false, failStylesheet = false } = {}) {
         },
         window,
     });
-    const filename = new URL('../src/build/slds-loader.js', import.meta.url);
-    const module = new vm.SourceTextModule(await readFile(filename, 'utf8'), {
+    const filename = new URL('../src/build/slds-loader.ts', import.meta.url);
+    const { outputText } = ts.transpileModule(await readFile(filename, 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    });
+    const module = new vm.SourceTextModule(outputText, {
         context,
         initializeImportMeta: (meta) => { meta.url = filename.href; },
         async importModuleDynamically() {

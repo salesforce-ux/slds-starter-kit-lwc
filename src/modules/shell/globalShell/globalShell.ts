@@ -1,3 +1,4 @@
+import type { AppEvent, EventDetails } from '../../../events';
 import { LightningElement, api } from 'lwc';
 
 export default class GlobalShell extends LightningElement {
@@ -11,11 +12,11 @@ export default class GlobalShell extends LightningElement {
     @api sldsVersion = 2;
     @api verticalNav = false;
 
-    handleNavigate(event) {
+    handleNavigate(event: AppEvent<'navigate'>) {
         // Prevent the original child event from continuing to bubble, then relay once.
         event.stopPropagation();
         this.dispatchEvent(
-            new CustomEvent('navigate', {
+            new CustomEvent<EventDetails['navigate']>('navigate', {
                 detail: event.detail,
                 bubbles: true,
                 composed: true
@@ -23,10 +24,10 @@ export default class GlobalShell extends LightningElement {
         );
     }
 
-    handleAppSwitch(event) {
+    handleAppSwitch(event: AppEvent<'appswitch'>) {
         event.stopPropagation();
         this.dispatchEvent(
-            new CustomEvent('appswitch', {
+            new CustomEvent<EventDetails['appswitch']>('appswitch', {
                 detail: event.detail,
                 bubbles: true,
                 composed: true
@@ -34,9 +35,9 @@ export default class GlobalShell extends LightningElement {
         );
     }
 
-    handlePanelSelect(event) {
+    handlePanelSelect(event: AppEvent<'panelselect'>) {
         this.dispatchEvent(
-            new CustomEvent('panelselect', {
+            new CustomEvent<EventDetails['panelselect']>('panelselect', {
                 detail: event.detail,
                 bubbles: true,
                 composed: true

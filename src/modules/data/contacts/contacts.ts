@@ -1,4 +1,20 @@
-const CONTACTS = [
+export interface Contact {
+    id: string;
+    name: string;
+    title: string;
+    company: string;
+    email: string;
+    phone: string;
+    mobile: string;
+    department: string;
+    mailingStreet: string;
+    mailingCity: string;
+    mailingState: string;
+    mailingZip: string;
+    description: string;
+}
+
+const CONTACTS: Contact[] = [
     {
         id: '1',
         name: 'Lando Voss',
@@ -106,10 +122,10 @@ const CONTACTS = [
     }
 ];
 
-export function getAllContacts() {
+export function getAllContacts(): Contact[] {
     return [...CONTACTS];
 }
 
-export function getContactById(id) {
+export function getContactById(id: string): Contact | null {
     return CONTACTS.find(c => c.id === id) || null;
 }

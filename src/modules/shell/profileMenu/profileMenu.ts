@@ -1,10 +1,13 @@
+import type { ColorMode, SldsVersion, ValueChangeEvent, EventDetails } from '../../../events';
 import { LightningElement, api } from 'lwc';
 
 export default class ProfileMenu extends LightningElement {
+    _handleDocumentClick?: (event: MouseEvent) => void;
+
     /** 'light' | 'dark' | 'system' */
-    @api colorMode = 'light';
+    @api colorMode: ColorMode = 'light';
     /** 1 | 2 */
-    @api sldsVersion = 2;
+    @api sldsVersion: SldsVersion = 2;
     @api verticalNav = false;
 
     isOpen = false;
@@ -45,16 +48,16 @@ export default class ProfileMenu extends LightningElement {
         this.isOpen = !this.isOpen;
     }
 
-    handlePrivateSelect(event) {
+    handlePrivateSelect(event: ValueChangeEvent<string>) {
         const value = event.detail?.value;
         if (!value || typeof value !== 'string') return;
         const [group, raw] = value.split(':');
         if (group === 'colorMode') {
-            this._dispatch('colormodechange', { value: raw });
+            this._dispatch('colormodechange', { value: raw as ColorMode });
         } else if (group === 'sldsVersion') {
             const version = Number(raw);
             if (version !== this.sldsVersion) {
-                this._dispatch('sldsversionchange', { value: version });
+                this._dispatch('sldsversionchange', { value: version as SldsVersion });
             }
         } else if (group === 'verticalNav') {
             const enabled = raw === 'on';
@@ -67,7 +70,7 @@ export default class ProfileMenu extends LightningElement {
     handleKeydown(event) {
         if (event.key === 'Escape' && this.isOpen) {
             this.isOpen = false;
-            this.template.querySelector('.profile-menu__trigger')?.focus();
+            this.template.querySelector<HTMLElement>('.profile-menu__trigger')?.focus();
         }
     }
 
@@ -75,7 +78,7 @@ export default class ProfileMenu extends LightningElement {
         this._handleDocumentClick = (event) => {
             if (!this.isOpen) return;
             const path = event.composedPath();
-            const root = this.template.querySelector('.profile-menu');
+            const root = this.template.querySelector<HTMLElement>('.profile-menu');
             if (root && !path.includes(root)) this.isOpen = false;
         };
         document.addEventListener('click', this._handleDocumentClick);
@@ -85,7 +88,7 @@ export default class ProfileMenu extends LightningElement {
         document.removeEventListener('click', this._handleDocumentClick);
     }
 
-    _dispatch(name, detail) {
-        this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+    _dispatch<K extends keyof EventDetails>(name: K, detail: EventDetails[K]) {
+        this.dispatchEvent(new CustomEvent<EventDetails[K]>(name, { detail, bubbles: true, composed: true }));
     }
 }

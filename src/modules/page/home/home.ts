@@ -1,3 +1,4 @@
+import type { ValueChangeEvent } from '../../../events';
 import { LightningElement } from 'lwc';
 import Toast from 'lightning/toast';
 import DemoModal from 'ui/demoModal';
@@ -7,7 +8,7 @@ export default class Home extends LightningElement {
     checkboxGroupValues = [];
     selectedRadioValue = 'option1';
     selectedComboboxValue = 'option1';
-    sliderValue = 50;
+    sliderValue: number | string = 50;
     textAreaValue = '';
     dateValue = '';
     toggleValue = false;
@@ -36,35 +37,35 @@ export default class Home extends LightningElement {
         ];
     }
 
-    handleInputChange(event) {
+    handleInputChange(event: ValueChangeEvent<string>) {
         this.inputValue = event.detail.value;
     }
 
-    handleCheckboxChange(event) {
+    handleCheckboxChange(event: ValueChangeEvent<string[]>) {
         this.checkboxGroupValues = event.detail.value;
     }
 
-    handleRadioChange(event) {
+    handleRadioChange(event: ValueChangeEvent<string>) {
         this.selectedRadioValue = event.detail.value;
     }
 
-    handleComboboxChange(event) {
+    handleComboboxChange(event: ValueChangeEvent<string>) {
         this.selectedComboboxValue = event.detail.value;
     }
 
-    handleSliderChange(event) {
+    handleSliderChange(event: ValueChangeEvent<string>) {
         this.sliderValue = event.detail.value;
     }
 
-    handleTextAreaChange(event) {
+    handleTextAreaChange(event: ValueChangeEvent<string>) {
         this.textAreaValue = event.detail.value;
     }
 
-    handleDateChange(event) {
+    handleDateChange(event: ValueChangeEvent<string>) {
         this.dateValue = event.detail.value;
     }
 
-    handleToggleChange(event) {
+    handleToggleChange(event: CustomEvent<{ checked: boolean }>) {
         this.toggleValue = event.detail.checked;
     }
 

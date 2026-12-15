@@ -4,8 +4,8 @@ Local Salesforce UI starter using LWC, Vite, SLDS, Lightning Base Components, sy
 
 ## Code placement and navigation
 
-- Route views: `src/modules/page/<name>/`, tagged `page-*`. Add routes in `src/routes.config.js`; import and register components in `src/modules/shell/app/app.js` (`ROUTE_COMPONENTS`). Do not edit `src/router.js` to add routes.
-- New features and pages become the primary tab and initial landing page without confirmation. Assign a `navPage`, put its id first in every applicable app's `pages` array in `src/apps.config.js`, and set each app's `defaultPath` to the app-prefixed route. Keep existing pages as secondary tabs unless the user requests otherwise. Apps without primary navigation, such as Builder, are exempt.
+- Route views: `src/modules/page/<name>/`, tagged `page-*`. Add routes in `src/routes.config.ts`; import and register components in `src/modules/shell/app/app.ts` (`ROUTE_COMPONENTS`). Do not edit `src/router.ts` to add routes.
+- New features and pages become the primary tab and initial landing page without confirmation. Assign a `navPage`, put its id first in every applicable app's `pages` array in `src/apps.config.ts`, and set each app's `defaultPath` to the app-prefixed route. Keep existing pages as secondary tabs unless the user requests otherwise. Apps without primary navigation, such as Builder, are exempt.
 - Reusable UI and SLDS blueprints: `src/modules/ui/<name>/`, tagged `ui-*`.
 - App shell: `src/modules/shell/<name>/`, tagged `shell-*`, for the root app, layout, theme, and docked panels. Put route views in `page/` and reusable components in `ui/`.
 - Do not add components under `src/modules/lightning/` or `src/build/lightning-icon/shims/`, except the checked-in icon overrides.

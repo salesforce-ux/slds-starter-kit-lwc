@@ -1,3 +1,4 @@
+import type { EventDetails } from '../../../events';
 import { shouldHandleLink } from '../../../router';
 import { LightningElement, api } from 'lwc';
 
@@ -21,7 +22,7 @@ export default class VerticalNav extends LightningElement {
         event.preventDefault();
         const appId = event.currentTarget.dataset.app;
         this.dispatchEvent(
-            new CustomEvent('appswitch', {
+            new CustomEvent<EventDetails['appswitch']>('appswitch', {
                 detail: { app: appId },
                 bubbles: true,
                 composed: true,

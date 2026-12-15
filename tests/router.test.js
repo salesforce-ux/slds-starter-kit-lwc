@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { test } from 'node:test';
@@ -25,7 +26,10 @@ async function setup(hash, initial = '/console', saved = 'standard') {
   const modules = new Map();
   async function load(file) {
     if (modules.has(file)) return modules.get(file);
-    const module = new vm.SourceTextModule(await readFile(new URL(file), 'utf8'), {
+    const { outputText } = ts.transpileModule(await readFile(new URL(file), 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    });
+    const module = new vm.SourceTextModule(outputText, {
       context, identifier: file,
       initializeImportMeta: meta => { meta.env = { VITE_ROUTER_MODE: hash ? 'hash' : '' }; meta.glob = () => ({}); },
     });
@@ -33,7 +37,7 @@ async function setup(hash, initial = '/console', saved = 'standard') {
     await module.link((specifier, parent) => load(new URL(specifier, parent.identifier).href));
     return module;
   }
-  const module = await load(new URL('../src/router.js', import.meta.url).href);
+  const module = await load(new URL('../src/router.ts', import.meta.url).href);
   await module.evaluate();
   return { router: module.namespace, entries, context,
     path: () => hash ? url.hash.slice(1) : url.pathname + url.search,

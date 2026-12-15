@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "data/contacts": ["src/modules/data/contacts/contacts.ts"],
+      "page/builder": ["src/modules/page/builder/builder.ts"],
+      "page/contactDetail": ["src/modules/page/contactDetail/contactDetail.ts"],
+      "page/contacts": ["src/modules/page/contacts/contacts.ts"],
+      "page/home": ["src/modules/page/home/home.ts"],
+      "page/iconTest": ["src/modules/page/iconTest/iconTest.ts"],
+      "page/notFound": ["src/modules/page/notFound/notFound.ts"],
+      "shell/app": ["src/modules/shell/app/app.ts"],
+      "ui/builderSettingsModal": ["src/modules/ui/builderSettingsModal/builderSettingsModal.ts"],
+      "ui/demoModal": ["src/modules/ui/demoModal/demoModal.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

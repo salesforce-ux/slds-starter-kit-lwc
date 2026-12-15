@@ -1,6 +1,6 @@
 import { createElement } from 'lwc';
 import App from 'shell/app';
-import { initSldsFromStorage } from './build/slds-loader.js';
+import { initSldsFromStorage } from './build/slds-loader.ts';
 
 await initSldsFromStorage();
 

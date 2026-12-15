@@ -9,13 +9,13 @@ Technical details for extending and publishing the starter kit. For getting star
 | `src/modules/page/` | Route views, tagged `page-*` |
 | `src/modules/ui/` | Reusable components and SLDS blueprints, tagged `ui-*` |
 | `src/modules/shell/` | Root app, global layout, theme, and docked panels, tagged `shell-*` |
-| `src/modules/data/` | Plain JavaScript helpers and fixtures, imported as `data/<name>` |
-| `src/routes.config.js` | Route definitions and navigation metadata |
-| `src/apps.config.js` | Apps, page order, URL prefixes, and landing routes |
-| `src/router.js` | Route matching and navigation |
-| `src/index.js`, `src/bootstrap.js` | Synthetic shadow initialization and app mounting |
-| `src/build/slds-loader.js` | Stylesheet loading and theme initialization |
-| `src/build/slds/slds1-url.js` | Lazy SLDS 1 stylesheet URL |
+| `src/modules/data/` | TypeScript helpers and fixtures, imported as `data/<name>` |
+| `src/routes.config.ts` | Route definitions and navigation metadata |
+| `src/apps.config.ts` | Apps, page order, URL prefixes, and landing routes |
+| `src/router.ts` | Route matching and navigation |
+| `src/index.ts`, `src/bootstrap.ts` | Synthetic shadow initialization and app mounting |
+| `src/build/slds-loader.ts` | Stylesheet loading and theme initialization |
+| `src/build/slds/slds1-url.ts` | Lazy SLDS 1 stylesheet URL |
 | `src/build/lightning-icon/shims/` | Checked-in icon template overrides |
 | `src/build/shim/` | LWC/package compatibility shims |
 | `src/build/generated/` | Generated icon modules; do not edit |
@@ -25,17 +25,25 @@ Technical details for extending and publishing the starter kit. For getting star
 
 Put feature pages in `page/`, reusable components in `ui/`, and shell wiring in `shell/`. Do not add custom components under `src/modules/lightning/` or unrelated files under `src/build/lightning-icon/shims/`.
 
+## TypeScript
+
+Application source uses TypeScript. Run `npm run typecheck` to check types; Vite compiles the static output in `dist/`. Build and deployment commands are unchanged. Tooling and compatibility shims remain JavaScript.
+
+Shared route and app types live in `src/contracts.ts`, event payloads in `src/events.ts`, and `Contact` beside its fixtures in `src/modules/data/contacts/contacts.ts`.
+
+Add a `paths` entry in `tsconfig.json` when importing a new component by its LWC namespace, such as `page/dashboard`.
+
 ## Add a page or component
 
 1. Create `src/modules/page/<name>/`, such as `dashboard/` for `<page-dashboard>`.
-2. Add a route to `src/routes.config.js`:
+2. Add a route to `src/routes.config.ts`:
 
    ```js
    { path: '/dashboard', component: 'page-dashboard', title: 'Dashboard', navPage: 'dashboard', navLabel: 'Dashboard' }
    ```
 
-3. Import the component in `src/modules/shell/app/app.js` and register it in `ROUTE_COMPONENTS`. No changes to `src/router.js` are needed.
-4. For a new feature or page, make its `navPage` first in each applicable app's `pages` array in `src/apps.config.js`, and set that app's `defaultPath` to the app-prefixed route (for example, `/app/dashboard`). Keep existing pages as secondary tabs unless requested otherwise. Apps without primary navigation, such as Builder, are exempt.
+3. Import the component in `src/modules/shell/app/app.ts` and register it in `ROUTE_COMPONENTS`. No changes to `src/router.ts` are needed.
+4. For a new feature or page, make its `navPage` first in each applicable app's `pages` array in `src/apps.config.ts`, and set that app's `defaultPath` to the app-prefixed route (for example, `/app/dashboard`). Keep existing pages as secondary tabs unless requested otherwise. Apps without primary navigation, such as Builder, are exempt.
 
 For child routes, use `navHighlight: '<parentNavPage>'` instead of `navPage` to highlight the parent without adding a tab.
 
@@ -46,12 +54,12 @@ For reusable components, create `src/modules/ui/<name>/` and use the correspondi
 Routes use logical paths without app prefixes. Each entry has `path`, `component`, and `title`, plus optional `navPage`, `navLabel`, `navPath`, and `navHighlight` fields.
 
 - `title` is a string or a function of route parameters.
-- `:id` defines a path parameter. Read parameters with `getCurrentRoute()` from `src/router.js`.
+- `:id` defines a path parameter. Read parameters with `getCurrentRoute()` from `src/router.ts`.
 - `navPage` creates a navigation entry; `navLabel` supplies its label. `navPath` supplies a concrete navigation target for dynamic routes.
 - `navHighlight` selects an existing parent entry, such as `contacts` for `/contacts/:id`.
 - Call `navigate(path)` from the router. The shell renders the matching component without reloading the page.
 
-Each app in `src/apps.config.js` declares its `pages` using route `navPage` ids. Pages can appear in multiple apps. Edit this array to change navigation; add an app with a unique `id`, `pathPrefix`, and `defaultPath` to create another app.
+Each app in `src/apps.config.ts` declares its `pages` using route `navPage` ids. Pages can appear in multiple apps. Edit this array to change navigation; add an app with a unique `id`, `pathPrefix`, and `defaultPath` to create another app.
 
 ## Components and styles
 
@@ -61,14 +69,14 @@ For modals, extend `LightningModal` from `lightning/modal`. Follow `src/modules/
 
 ### Themes
 
-SLDS 2 is the default. `src/bootstrap.js` awaits `initSldsFromStorage()` from `src/build/slds-loader.js` before mounting LWC, restoring the saved theme on first paint.
+SLDS 2 is the default. `src/bootstrap.ts` awaits `initSldsFromStorage()` from `src/build/slds-loader.ts` before mounting LWC, restoring the saved theme on first paint.
 
 The loader injects `<link rel="stylesheet" data-slds="...">` elements and switches sheets through `media="all"` or `media="not all"`. Vite resolves stylesheet URLs from `new URL(..., import.meta.url)`, emits hashed CSS in `dist/assets/`, and rewrites nested `url(...)` assets:
 
 - `@salesforce-ux/design-system-2`: `dist/css/bundled/slds2.cosmos.css` for SLDS 2/Cosmos.
 - `@salesforce-ux/design-system`: `assets/styles/salesforce-lightning-design-system.min.css` for classic SLDS.
 
-SLDS 1 loads lazily through `src/build/slds/slds1-url.js` when selected or required by a saved preference.
+SLDS 1 loads lazily through `src/build/slds/slds1-url.ts` when selected or required by a saved preference.
 
 ### Shadow DOM
 

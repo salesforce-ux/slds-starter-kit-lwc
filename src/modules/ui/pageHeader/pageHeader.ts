@@ -1,3 +1,4 @@
+import type { EventDetails } from '../../../events';
 import { LightningElement, api } from 'lwc';
 
 const VARIANT_BASE = 'base';
@@ -117,7 +118,7 @@ export default class PageHeader extends LightningElement {
 
     handleSearchChange(event) {
         this.dispatchEvent(
-            new CustomEvent('search', {
+            new CustomEvent<EventDetails['search']>('search', {
                 detail: { value: event.target.value },
                 bubbles: false,
                 composed: false,
