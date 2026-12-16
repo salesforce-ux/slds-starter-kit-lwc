@@ -26,7 +26,6 @@ export default class GlobalNavigation extends LightningElement {
         return !this.isConsole;
     }
 
-    /** Waffle app-launcher trigger is hidden when the vertical nav rail replaces it. */
     get showWaffle() {
         return !this.hideWaffle;
     }
@@ -42,7 +41,6 @@ export default class GlobalNavigation extends LightningElement {
         return this.isWaffleMenuOpen ? `${base} slds-is-open` : base;
     }
 
-    /** True when the "main" object-switcher tab is the focused tab (no transient tab active). */
     get isMainTabActive() {
         return true;
     }
@@ -61,7 +59,6 @@ export default class GlobalNavigation extends LightningElement {
         return this.isObjectSwitcherOpen ? `${base} slds-is-open` : base;
     }
 
-    /** App Launcher entries with selected-state derived from `current` flag. */
     get appItemsWithCurrent() {
         return (this.appItems || []).map((item) => ({
             ...item,
@@ -69,19 +66,16 @@ export default class GlobalNavigation extends LightningElement {
         }));
     }
 
-    /** Label of the active app (shown next to the waffle in the context bar). */
     get currentAppLabel() {
         const current = (this.appItems || []).find((a) => a.isCurrent);
         return current?.label ?? '';
     }
 
-    /** Currently selected page (Console object switcher trigger label). */
     get currentPageLabel() {
         const current = (this.pagesInCurrentApp || []).find((p) => p.isCurrent);
         return current?.label ?? 'Page Not Found';
     }
 
-    /** Nav items with isActive and tabClass derived from currentPage (Standard variant). */
     get navItemsWithActive() {
         return (this.navItems || []).map((item) => {
             const isActive = item.page === this.currentPage;
@@ -142,11 +136,7 @@ export default class GlobalNavigation extends LightningElement {
         }
     }
 
-    /**
-     * Listens for `privateselect` bubbled up from `lightning-menu-item` children.
-     * `lightning-menu-item` dispatches this with `bubbles: true` whenever the item
-     * is activated by click or Space; we don't need a separate click handler.
-     */
+    // lightning-menu-item bubbles privateselect for both click and keyboard activation.
     handleObjectSwitcherSelect(event: ValueChangeEvent<string>) {
         const page = event.detail?.value;
         if (!page) return;

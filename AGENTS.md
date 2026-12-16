@@ -4,7 +4,7 @@ Local Salesforce UI starter using LWC, Vite, SLDS, Lightning Base Components, sy
 
 ## Code placement and navigation
 
-- Route views: `src/modules/page/<name>/`, tagged `page-*`. Add routes in `src/routes.config.ts`; import and register components in `src/modules/shell/app/app.ts` (`ROUTE_COMPONENTS`). Do not edit `src/router.ts` to add routes.
+- Route views: `src/modules/page/<name>/`, tagged `page-*`. Add routes in `src/routes.config.ts`; import and register components in `src/modules/shell/app/app.ts` (`ROUTE_COMPONENTS`). Do not edit `src/router.ts` to add routes. Add new LWC namespace imports to `tsconfig.json`.
 - New features and pages become the primary tab and initial landing page without confirmation. Assign a `navPage`, put its id first in every applicable app's `pages` array in `src/apps.config.ts`, and set each app's `defaultPath` to the app-prefixed route. Keep existing pages as secondary tabs unless the user requests otherwise. Apps without primary navigation, such as Builder, are exempt.
 - Reusable UI and SLDS blueprints: `src/modules/ui/<name>/`, tagged `ui-*`.
 - App shell: `src/modules/shell/<name>/`, tagged `shell-*`, for the root app, layout, theme, and docked panels. Put route views in `page/` and reusable components in `ui/`.
@@ -28,21 +28,18 @@ npx @salesforce-ux/slds-linter@latest lint <path-to-changed-file>
 
 Fix reported issues where possible and briefly report any remaining issues.
 
-## Skills
+## Other Salesforce skills
 
-SLDS and LWC skills ship in `@salesforce/afv-skills`. Paths below are relative to `node_modules/@salesforce/afv-skills/skills/` unless otherwise shown.
+Read the relevant `SKILL.md` under `node_modules/@salesforce/afv-skills/skills/`:
 
-| Skill path | Use |
-|------------|-----|
-| `design-systems-slds-apply/SKILL.md` | Required first read for all UI work: blueprints, hooks, utilities, icons, and base component selection. |
-| `experience-lwc-generate/SKILL.md` | Consult when stuck on LWC behavior, including `@api`, `@wire`, lifecycle, events, or template expressions. See `references/lwc-best-practices.md` and `references/template-anti-patterns.md`. Not routine UI work. |
-| `design-systems-slds2-migrate/SKILL.md` | SLDS 1 to 2 migration, linter fixes, and hook/token replacements. |
-| `design-systems-slds-validate/SKILL.md` | Audits and scorecards only, not implementation or fixes. |
-| `.agent/skills/repo-setup/SKILL.md` (repo-relative) | Saving or backing up work: host detection, prerequisites, repository creation, and initial push. |
-| `.agent/skills/first-time-deploy/SKILL.md` (repo-relative) | First GitHub Pages deployment or sharing a published link. For repeat deployments, run `npm run deploy`. |
+- `experience-lwc-generate/` for LWC behavior and template questions.
+- `design-systems-slds2-migrate/` for SLDS 1 to 2 migration, linter fixes, and token replacements.
+- `design-systems-slds-validate/` for audits and scorecards.
 
 ## GitHub Pages
 
-Publish only through `npm run deploy`: it runs `build:gh-pages` with hash routing and pushes `dist/` to `gh-pages` on `origin`. `npm run dev` and `npm run build` retain path routing. GitHub Pages must use **Deploy from a branch → gh-pages**; see [README.md](README.md).
+Use internal visibility for new prototype repositories. Publish only through `npm run deploy`. It builds with hash routing and pushes `dist/` to `gh-pages` on `origin`. Local development and standard builds use path routing.
+
+For the first deployment, run the command to create `gh-pages`. Then select **Deploy from a branch**, **gh-pages**, and **/ (root)** in **Settings → Pages**. Get the published URL from that page.
 
 When asked about another push target, mention `gh-pages` options `-o <remote>` and `-r <url>`.

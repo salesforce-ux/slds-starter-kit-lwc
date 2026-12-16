@@ -4,9 +4,7 @@ import { LightningElement, api } from 'lwc';
 export default class ProfileMenu extends LightningElement {
     _handleDocumentClick?: (event: MouseEvent) => void;
 
-    /** 'light' | 'dark' | 'system' */
     @api colorMode: ColorMode = 'light';
-    /** 1 | 2 */
     @api sldsVersion: SldsVersion = 2;
     @api verticalNav = false;
 

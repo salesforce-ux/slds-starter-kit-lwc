@@ -13,7 +13,6 @@
         </ui-vertical-nav>
 
         <div class="app-root__column">
-            <!-- Global shell: top, edge to edge, height by content -->
             <shell-global-shell
                 current-page={currentNavPage}
                 nav-items={navItems}
@@ -32,14 +31,12 @@
                 onverticalnavchange={handleVerticalNavChange}>
             </shell-global-shell>
 
-            <!-- Main content and docked panel -->
             <main class="app-body">
                 <lightning-layout vertical-align="stretch" class="utility-full-height">
                     <lightning-layout-item flexibility="auto" class="app-body__content-cell">
                         <div class="app-body__scroll-wrapper">
                             <div class="app-main">
                                 <div class="app-main__inner">
-                                    <!-- Router outlet -->
                                     <lwc:component lwc:is={componentCtor} onnavigateback={handleNavigateBack}></lwc:component>
                                 </div>
                             </div>

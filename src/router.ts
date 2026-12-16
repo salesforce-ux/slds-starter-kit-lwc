@@ -1,13 +1,4 @@
 import type { ResolvedRoute } from './contracts';
-/**
- * Mini router for LWC – declarative routes, dynamic params, History API.
- * No page refresh; back/forward supported.
- * Routes are defined in routes.config.ts; apps (URL prefixes that scope a set
- * of routes) are defined in apps.config.ts.
- *
- * Production `vite build` uses pathname + pushState. `vite build --mode gh-pages`
- * (npm run build:gh-pages) uses hash URLs (#/path) for static hosts like GitHub Pages.
- */
 
 import { routes } from './routes.config.ts';
 import {
@@ -36,7 +27,6 @@ function normalizeLogicalPath(path: string) {
   return normalized + (query.length ? '?' + query.join('?') : '');
 }
 
-/** Logical path for route matching (always starts with /, no trailing slash except root). */
 function getLogicalPath() {
   if (!HASH_MODE) {
     return normalizeLogicalPath(window.location.pathname) + window.location.search;
@@ -58,14 +48,7 @@ function writeUrl(logicalPath: string, replace = false) {
   }
 }
 
-/**
- * `href` for anchors (nav, copy link). When `logicalPath` already includes a
- * known app prefix it is preserved; otherwise the active app's prefix is
- * prepended so callers can keep using logical paths from routes.config.ts.
- *
- * @param {string} logicalPath e.g. `/settings` or `/console/settings`
- * @param {string} [appId] optional app id to scope the link (defaults to active)
- */
+/** Preserves explicit app prefixes and scopes other paths to the given or active app. */
 export function linkHref(logicalPath: string, appId?: string) {
   if (typeof logicalPath !== 'string' || logicalPath.startsWith('//') || /^[a-z][a-z\d+.-]*:/i.test(logicalPath) || logicalPath.includes('\\')) {
     throw new Error('Expected an internal route logicalPath');
@@ -156,7 +139,6 @@ export function navigate(path: string, { replace = false } = {}) {
   notify();
 }
 
-/** Leave modified clicks, downloads and other browsing contexts to the browser. */
 export function shouldHandleLink(event) {
   const anchor = event.currentTarget;
   return !event.defaultPrevented && event.button === 0 &&

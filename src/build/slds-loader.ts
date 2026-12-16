@@ -1,17 +1,5 @@
 import type { SldsVersion, EventDetails } from '../events';
-/**
- * SLDS global stylesheets are loaded as <link rel="stylesheet"> tags.
- * Asset URLs use `new URL(..., import.meta.url)` so Vite emits hashed files and
- * rewrites nested `url(...)` without the css?url → transform-only Rollup parse path
- * that breaks when vite-plugin-lwc sits between vite:css and vite:css-post.
- *
- * The active sheet is toggled via the link's media attribute:
- *   - media="" / "all"  → applied
- *   - media="not all"   → fetched but not applied (when both links exist)
- *
- * SLDS 2 is always loaded on startup. SLDS 1 is lazy-loaded when the user selects it
- * or when localStorage says the last session used SLDS 1 (see initSldsFromStorage).
- */
+// Asset URLs let Vite hash CSS and rewrite nested URLs without routing CSS through the LWC plugin.
 
 const slds2CssUrl = new URL(
     '../../node_modules/@salesforce-ux/design-system-2/dist/css/bundled/slds2.cosmos.css',
@@ -51,10 +39,6 @@ function ensureLink(key, href, media = 'not all') {
     return link;
 }
 
-/**
- * Resolves the SLDS1 CSS asset URL and ensures a <link> exists.
- * @returns {Promise<HTMLLinkElement | null>}
- */
 export function ensureSlds1Loaded() {
     if (!slds1UrlPromise) {
         slds1UrlPromise = import('./slds/slds1-url.ts')
@@ -67,10 +51,6 @@ export function ensureSlds1Loaded() {
     return slds1UrlPromise.then((href) => href ? ensureLink(SLDS1_KEY, href) : null);
 }
 
-/**
- * Bootstrap: insert SLDS2, then load SLDS1 only if storage requests version 1.
- * Call from src/index.ts before mounting LWC (top-level await).
- */
 export async function initSldsFromStorage() {
     const version = localStorage.getItem(STORAGE_KEY_SLDS_VERSION) === '1' ? 1 : 2;
     const slds2 = ensureLink(SLDS2_KEY, slds2CssUrl, version === 2 ? 'all' : 'not all');

@@ -19,7 +19,6 @@ import ContactDetail from 'page/contactDetail';
 import Builder from 'page/builder';
 import NotFound from 'page/notFound';
 
-/** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
     'page-home': Home,
     'page-icon-test': IconTest,
@@ -29,17 +28,14 @@ const ROUTE_COMPONENTS = {
     ...internalComponents,
 };
 
-/** Derived from routes.config: component name → nav page id (includes navHighlight for child routes) */
 const ROUTE_TO_NAV_PAGE = Object.fromEntries(
     routes.filter((r) => r.navPage || r.navHighlight).map((r) => [r.component, r.navPage ?? r.navHighlight])
 );
 
-/** Derived from routes.config: nav page id → path for navigate() */
 const NAV_PAGE_TO_PATH = Object.fromEntries(
     routes.filter((r) => r.navPage).map((r) => [r.navPage, r.navPath ?? r.path])
 );
 
-/** Derived from routes.config: nav page id → full route entry (label, icon, etc.) */
 const NAV_PAGE_TO_ROUTE = Object.fromEntries(
     routes.filter((r) => r.navPage).map((r) => [r.navPage, r])
 );
@@ -96,7 +92,6 @@ export default class App extends LightningElement {
         return this.isVerticalNavOn ? 'app-root app-root_with-vertical-nav' : 'app-root';
     }
 
-    /** Pages exposed in the current app's primary nav (Standard tabs). */
     get navItems() {
         const app = getAppById(this._currentApp) || getAppById(DEFAULT_APP_ID);
         return app.pages
@@ -108,10 +103,6 @@ export default class App extends LightningElement {
             });
     }
 
-    /**
-     * Pages in the current app, shaped for the Console object switcher menu:
-     * label, icon, and an isCurrent flag to drive the selected indicator.
-     */
     get pagesInCurrentApp() {
         const current = this.currentNavPage;
         return this.navItems.map((item) => ({
@@ -122,7 +113,6 @@ export default class App extends LightningElement {
         }));
     }
 
-    /** All apps for the App Launcher (waffle), with isCurrent flag and href to defaultPath. */
     get appItems() {
         return apps.map((a) => ({
             id: a.id,

@@ -3,7 +3,6 @@ html.builder-active {
     overscroll-behavior-y: none;
 }
 
-/* Global Header: Action Icons */
 .lightning-button-menu_custom .slds-button__icon {
     fill: light-dark(var(--slds-g-color-palette-neutral-60), var(--slds-g-color-palette-neutral-40));
 }

@@ -9,7 +9,6 @@ import {
   iconTemplateAliases,
 } from './vite-plugins/icon-templates.js';
 
-// Optional; registered only when present.
 const INTERNAL_MODULES_DIR = path.resolve('./src/internal/modules');
 const internalModuleDirs = fs.existsSync(INTERNAL_MODULES_DIR)
   ? [{ dir: INTERNAL_MODULES_DIR }]
@@ -75,10 +74,8 @@ export default defineConfig({
         path.resolve('./index.html'),
         /loading\.css/,
         path.resolve('./src/build/generated'),
-        // Global SLDS from node_modules (new URL in slds-loader.js) must not pass through LWC:
-        // LWC rejects :root in this pipeline when synthetic shadow is enabled.
+        // The LWC CSS pipeline rejects :root when synthetic shadow is enabled.
         /(salesforce-lightning-design-system\.min\.css|slds2\.cosmos\.css)(\?.*)?$/,
-        // Global styles loaded via new URL() pattern must also bypass LWC plugin
         /\/styles\/global\.css(\?.*)?$/,
         ...getIconTemplateExcludeDirs(lbcRoot),
       ],

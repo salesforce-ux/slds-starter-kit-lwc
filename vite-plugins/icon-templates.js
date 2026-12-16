@@ -1,10 +1,4 @@
-/**
- * Vite plugin and config for lightning-base-components icon templates.
- *
- * Redirects all icon template imports (LTR, RTL, and the package's internal
- * ./buildTemplates/templates) to our pre-compiled bundles so the package's HTML
- * in node_modules is never compiled (avoids parse5 errors in build).
- */
+// Route both icon template imports and LBC's internal entry to bundles to avoid package HTML parse errors.
 
 import path from 'path';
 
@@ -26,12 +20,10 @@ const ICON_TEMPLATE_DIR_NAMES = [
   'iconSvgTemplatesRtl',
 ];
 
-/** Paths to exclude from LWC compilation so the package's icon template HTML is never compiled. */
 export function getIconTemplateExcludeDirs(lbcRoot) {
   return ICON_TEMPLATE_DIR_NAMES.map((dir) => path.join(lbcRoot, 'src', 'lightning', dir));
 }
 
-/** Alias map: lightning/iconSvgTemplates* specifier -> path to our pre-compiled bundle. */
 export const iconTemplateAliases = {
   'lightning/iconSvgTemplatesUtility': path.join(srcLightning, 'iconSvgTemplatesUtility/iconSvgTemplatesUtility.js'),
   'lightning/iconSvgTemplatesStandard': path.join(srcLightning, 'iconSvgTemplatesStandard/iconSvgTemplatesStandard.js'),
@@ -54,10 +46,6 @@ const BUNDLE_BY_IMPORTER_KEY = [
   ['iconSvgTemplatesAction', path.join(srcLightning, 'iconSvgTemplatesAction/iconSvgTemplatesAction.js')],
 ];
 
-/**
- * Vite plugin that resolves lightning/iconSvgTemplates* and the package's
- * ./buildTemplates/templates to our pre-compiled bundles (enforce: 'pre').
- */
 export function resolveIconTemplatesPlugin(lbcRoot) {
   const sourcePrefix = lbcRoot.replaceAll('\\', '/') + '/';
   const defaultBundle = iconTemplateAliases['lightning/iconSvgTemplatesStandard'];

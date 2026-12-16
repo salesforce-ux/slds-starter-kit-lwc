@@ -31,7 +31,6 @@
     overflow: hidden;
 }
 
-/* Global shell stays fixed at top and stacks above the body/panel */
 .app-root__column > shell-global-shell,
 .app-root > shell-global-shell {
     flex-shrink: 0;
@@ -44,7 +43,6 @@
     min-height: 0;
 }
 
-/* Wrapper for main content + panel layout: fills remaining height, scroll only here */
 .app-body {
     flex: 1 1 0;
     min-height: 0;
@@ -64,7 +62,6 @@
 }
 
 
-/* Wrapper that fills the layout cell and establishes flex for the scroll area */
 .app-body__scroll-wrapper {
     height: 100%;
     min-height: 0;
@@ -74,7 +71,6 @@
     overflow: hidden;
 }
 
-/* Main content area: fills wrapper and scrolls */
 .app-main {
     flex: 1 1 0;
     min-height: 0;

@@ -31,14 +31,12 @@ lightning-card {
     color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }
 
-/* ── Grid ── */
 .icon-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
     gap: var(--slds-g-spacing-3, 0.75rem);
 }
 
-/* ── Item ── */
 .icon-item {
     display: flex;
     flex-direction: column;

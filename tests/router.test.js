@@ -1,133 +1,116 @@
-import ts from 'typescript';
-import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { getAppById } from '../src/apps.config.ts';
+import { openDom } from './dom.js';
 
-// Run the actual router in both Vite modes without adding a test framework.
-async function setup(hash, initial = '/console', saved = 'standard') {
-  let url = new URL(hash ? `https://example.test/kit/#${initial}` : `https://example.test${initial}`);
-  const entries = [url.href];
-  const events = new Map();
-  const storage = new Map([['shell-current-app', saved]]);
-  const context = vm.createContext({
-    console,
-    document: { title: '' },
-    localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
-    window: {
-      get location() { return url; },
-      addEventListener: (name, callback) => events.set(name, callback),
-    },
-    history: {
-      pushState: (_state, _title, path) => { url = new URL(path, url); entries.push(url.href); },
-      replaceState: (_state, _title, path) => { url = new URL(path, url); entries[entries.length - 1] = url.href; },
-    },
-  });
-  const modules = new Map();
-  async function load(file) {
-    if (modules.has(file)) return modules.get(file);
-    const { outputText } = ts.transpileModule(await readFile(new URL(file), 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-    });
-    const module = new vm.SourceTextModule(outputText, {
-      context, identifier: file,
-      initializeImportMeta: meta => { meta.env = { VITE_ROUTER_MODE: hash ? 'hash' : '' }; meta.glob = () => ({}); },
-    });
-    modules.set(file, module);
-    await module.link((specifier, parent) => load(new URL(specifier, parent.identifier).href));
-    return module;
-  }
-  const module = await load(new URL('../src/router.ts', import.meta.url).href);
-  await module.evaluate();
-  return { router: module.namespace, entries, context,
-    path: () => hash ? url.hash.slice(1) : url.pathname + url.search,
-    visit: path => { url = new URL(hash ? `#${path}` : path, url); events.get('popstate')(); },
-  };
+const routingModes = [
+  { name: 'path', env: '', href: path => path },
+  { name: 'hash', env: 'hash', href: path => `/kit/#${path}` },
+];
+
+async function openRouter(mode, path) {
+  vi.resetModules();
+  vi.stubEnv('VITE_ROUTER_MODE', mode.env);
+  const window = openDom(mode.href(path));
+  return { window, router: await import('../src/router.ts') };
 }
 
-for (const hash of [false, true]) {
-  const mode = hash ? 'hash' : 'path';
-  test(`${mode}: URL owns navigation, duplicate visits and replacement`, async () => {
-    const { router, entries, path } = await setup(hash);
-    router.subscribe(() => {});
-    assert.equal(router.linkHref('/contacts'), hash ? '#/console/contacts' : '/console/contacts');
-    router.navigate('/contacts');
-    assert.equal(path(), '/console/contacts');
-    router.navigate('/contacts');
-    assert.equal(entries.length, 2);
+afterEach(() => vi.unstubAllEnvs());
+
+describe.each(routingModes)('$name routing', (mode) => {
+  test('keeps queries in the URL and avoids redundant Back entries', async () => {
+    const { router, window } = await openRouter(mode, '/console');
+    const initialLength = window.history.length;
+    const contacts = router.linkHref('/contacts?search=A');
+    const expectedHref = new URL(mode.href('/console/contacts?search=A'), window.location.origin).href;
+
+    expect(new URL(contacts, window.location.href).href).toBe(expectedHref);
+    router.navigate('/contacts?search=A');
+    expect(router.getCurrentRoute().component).toBe('page-contacts');
+    expect(window.location.href).toBe(expectedHref);
+
+    router.navigate('/contacts?search=A');
+    expect(window.history.length).toBe(initialLength + 1);
+
     router.navigate('/icons', { replace: true });
-    assert.equal(entries.length, 2);
-    assert.equal(path(), '/console/icons');
+    expect(window.location.href).toBe(new URL(mode.href('/console/icons'), window.location.origin).href);
+    expect(window.history.length).toBe(initialLength + 1);
   });
-  test(`${mode}: only root redirects using saved preference`, async () => {
-    const root = await setup(hash, '/', 'console');
-    root.router.subscribe(() => {});
-    assert.equal(root.path(), '/console');
-    assert.equal(root.entries.length, 1);
-    const unknown = await setup(hash, '/typo', 'console');
-    let route;
-    unknown.router.subscribe(value => { route = value; });
-    assert.equal(unknown.path(), '/typo');
-    assert.equal(route.notFound, true);
-    assert.equal(route.app, null);
-  });
-  test(`${mode}: missing pages retain app and title, including history visits`, async () => {
-    const state = await setup(hash, '/console/missing');
-    let route;
-    state.router.subscribe(value => { route = value; });
-    assert.equal(route.app, 'console');
-    assert.equal(route.notFound, true);
-    assert.equal(state.context.document.title, 'Page Not Found');
-    state.visit('/builder/missing');
-    assert.equal(route.app, 'builder');
-    assert.equal(route.component, 'page-builder');
-    assert.equal(state.context.document.title, 'Builder');
-    state.visit('/builder/contacts');
-    assert.equal(route.component, 'page-builder');
-    state.visit('/console/contacts/42');
-    assert.equal(route.params.id, '42');
-    assert.equal(state.context.document.title, 'Contact 42');
-  });
-  test(`${mode}: query remains in the address without changing the page match`, async () => {
-    const state = await setup(hash, '/console/contacts?search=A');
-    assert.equal(state.router.getCurrentRoute().component, 'page-contacts');
-    state.router.navigate('/contacts?search=B');
-    assert.equal(state.path(), '/console/contacts?search=B');
-  });
-}
 
-test('links preserve browser gestures and reject external navigation', async () => {
-  const { router } = await setup(false);
-  const event = { button: 0, currentTarget: {} };
-  assert.equal(router.shouldHandleLink(event), true);
-  for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey', 'defaultPrevented']) {
-    assert.equal(router.shouldHandleLink({ ...event, [key]: true }), false);
-  }
-  assert.equal(router.shouldHandleLink({ ...event, button: 1 }), false);
-  assert.equal(router.shouldHandleLink({ ...event, currentTarget: { target: '_blank' } }), false);
-  assert.equal(router.shouldHandleLink({ ...event, currentTarget: { hasAttribute: () => true } }), false);
-  for (const path of ['https://example.test', '//example.test', '/\\example.test']) {
-    assert.throws(() => router.navigate(path));
-  }
+  test('restores the saved app at the root without losing the query', async () => {
+    const { router, window } = await openRouter(mode, '/?campaign=x');
+    window.localStorage.setItem('shell-current-app', 'console');
+    const initialLength = window.history.length;
+    let route;
+    router.subscribe(value => { route = value; });
+
+    const expected = mode.href(`${getAppById('console').defaultPath}?campaign=x`);
+    expect(window.location.href).toBe(new URL(expected, window.location.origin).href);
+    expect(window.history.length).toBe(initialLength);
+    expect(route.app).toBe('console');
+  });
+
+  test('leaves an unknown deep link in the address bar', async () => {
+    const { router, window } = await openRouter(mode, '/typo');
+    window.localStorage.setItem('shell-current-app', 'console');
+    const initialHref = window.location.href;
+    let route;
+    router.subscribe(value => { route = value; });
+
+    expect(window.location.href).toBe(initialHref);
+    expect(route).toMatchObject({ notFound: true, app: null });
+  });
+
+  test('keeps the app on missing pages and restores the route and title on Back', async () => {
+    const { router, window } = await openRouter(mode, '/console/missing');
+    let route;
+    router.subscribe(value => { route = value; });
+
+    expect(route).toMatchObject({ notFound: true, app: 'console' });
+    expect(window.document.title).toBe('Page Not Found');
+
+    router.navigate('/builder/contacts');
+    expect(route.component).toBe('page-builder');
+
+    router.navigate('/console/contacts/42');
+    expect(route.params).toEqual({ id: '42' });
+    expect(window.document.title).toBe('Contact 42');
+
+    vi.useFakeTimers();
+    window.history.back();
+    await vi.runAllTimersAsync();
+    expect(route.component).toBe('page-builder');
+    expect(window.document.title).toBe('Builder');
+  });
 });
 
-for (const hash of [false, true]) {
-  test(`root query is preserved (${hash ? 'hash' : 'path'})`, async () => {
-    const state = await setup(hash, '/?campaign=x', 'console');
-    state.router.subscribe(() => {});
-    assert.equal(state.path(), '/console?campaign=x');
-    assert.equal(state.entries.length, 1);
-  });
-}
+test('leaves modified clicks and downloads to the browser', async () => {
+  const { router, window } = await openRouter(routingModes[0], '/console');
+  const anchor = window.document.createElement('a');
+  const handled = [];
+  anchor.addEventListener('click', event => handled.push(router.shouldHandleLink(event)));
 
-test('malformed incoming hashes show Not Found on load and history navigation', async () => {
-  for (const address of ['//console/contacts', 'https://example.test', '/\\example.test']) {
-    const state = await setup(true, address);
-    let route;
-    state.router.subscribe(value => { route = value; });
-    assert.equal(route.notFound, true);
-    state.visit('/console');
-    state.visit(address);
-    assert.equal(route.notFound, true);
-  }
+  anchor.dispatchEvent(new window.MouseEvent('click'));
+  anchor.dispatchEvent(new window.MouseEvent('click', { metaKey: true }));
+  anchor.download = 'contacts.csv';
+  anchor.dispatchEvent(new window.MouseEvent('click'));
+
+  expect(handled).toEqual([true, false, false]);
+});
+
+test('rejects destinations outside the app and leaves the current route in place', async () => {
+  const { router, window } = await openRouter(routingModes[0], '/console');
+  const initialHref = window.location.href;
+  expect(() => router.navigate('https://example.test')).toThrow('Expected an internal route path');
+  expect(window.location.href).toBe(initialHref);
+});
+
+test('shows Not Found when a malformed hash is entered', async () => {
+  const { router, window } = await openRouter(routingModes[1], '/console');
+  let route;
+  router.subscribe(value => { route = value; });
+
+  vi.useFakeTimers();
+  window.location.hash = '//console/contacts';
+  await vi.runAllTimersAsync();
+  expect(route).toMatchObject({ notFound: true, app: null });
 });

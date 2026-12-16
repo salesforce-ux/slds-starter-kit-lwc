@@ -24,18 +24,14 @@ const SIZE_CLASS = {
 };
 
 export default class Popover extends LightningElement {
-    /** Accessible label; also used as the header heading. Header renders when set. */
+    /** The accessible label also renders as the visible heading. */
     @api label = '';
-    /** 'base' | 'warning' | 'error' */
     @api variant = 'base';
-    /** 'small' | 'medium' | 'large'; omit for auto width. */
     @api size;
-    /** 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'left' | 'right' */
     @api nubbin;
     @api showClose = false;
-    /** Render the footer slot wrapper. Set when providing footer content. */
+    /** Set when providing footer slot content. */
     @api hasFooter = false;
-    /** Remove body padding. Use when slotting a menu or table that owns its own spacing. */
     @api flushBody = false;
 
     get hasHeader() {

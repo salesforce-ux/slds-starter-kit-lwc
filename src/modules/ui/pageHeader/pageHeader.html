@@ -1,7 +1,6 @@
 <template>
     <div class={computedHeaderClass} aria-label={label}>
 
-        <!-- Row 1: Icon + Title + Actions -->
         <div class="slds-page-header__row">
             <div class="slds-page-header__col-title">
                 <template lwc:if={showBreadcrumbs}>
@@ -58,7 +57,6 @@
             </template>
         </div>
 
-        <!-- Row 2: Meta + Controls (object-home, related-list) -->
         <template lwc:if={showMetaRow}>
             <div class="slds-page-header__row">
                 <div class="slds-page-header__col-meta">
@@ -160,7 +158,6 @@
             </div>
         </template>
 
-        <!-- Row 3: Detail fields (record-home only) -->
         <template lwc:if={showDetailsRow}>
             <div class="slds-page-header__row slds-page-header__row_gutters">
                 <div class="slds-page-header__col-details">

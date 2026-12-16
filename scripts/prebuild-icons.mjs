@@ -1,12 +1,4 @@
-/**
- * Pre-compiles LWC icon SVG HTML templates into bundled JS modules.
- *
- * Instead of Vite serving 1,614 individual .html files through its transform
- * pipeline at runtime (which is extremely slow in cloud environments), this
- * script compiles them ahead of time into 4 single JS files — one per icon set.
- *
- * Usage: node scripts/prebuild-icons.mjs
- */
+// Bundle icon templates ahead of time to avoid thousands of individual Vite transforms.
 import { compile } from '@lwc/template-compiler';
 import fs from 'fs';
 import path from 'path';
@@ -38,7 +30,6 @@ const ICON_SETS = [
     },
 ];
 
-// Ensure output directory exists
 const outDir = 'src/build/generated';
 if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
@@ -69,27 +60,19 @@ for (const iconSet of ICON_SETS) {
 
         let code = result.code;
 
-        // Strip implicit CSS imports (the icon templates don't have CSS)
         code = code.replace(/import _implicitStylesheets from [^\n]+\n/g, '');
         code = code.replace(/import _implicitScopedStylesheets from [^\n]+\n/g, '');
 
-        // Strip lwc import (we have a single one at the top)
         code = code.replace(/import \{[^}]+\} from ["']lwc["'];?\n/g, '');
 
-        // Strip the CSS-related code at the bottom
         code = code.replace(/tmpl\.stylesheets = \[\];[\s\S]*?freezeTemplate\(tmpl\);/,
             'freezeTemplate(tmpl);');
-        // Also strip any remaining _implicitStylesheets references
         code = code.replace(/if \(_implicitStylesheets\) \{[\s\S]*?\}\n/g, '');
         code = code.replace(/if \(_implicitScopedStylesheets\) \{[\s\S]*?\}\n/g, '');
 
-        // Rename 'tmpl' function and all references to a unique name
         const uniqueName = `tmpl_${i}`;
-        // Replace function declaration
         code = code.replace(/function tmpl\(/, `function ${uniqueName}(`);
-        // Replace export default registerTemplate(tmpl)
         code = code.replace(/export default registerTemplate\(tmpl\)/, `const ${exportName} = registerTemplate(${uniqueName})`);
-        // Replace tmpl.stylesheetToken etc
         code = code.replace(/tmpl\.stylesheetToken/g, `${uniqueName}.stylesheetToken`);
         code = code.replace(/tmpl\.legacyStylesheetToken/g, `${uniqueName}.legacyStylesheetToken`);
         code = code.replace(/tmpl\.stylesheets/g, `${uniqueName}.stylesheets`);
@@ -103,7 +86,6 @@ for (const iconSet of ICON_SETS) {
         exportEntries.push(exportName);
     }
 
-    // Build the default export object
     output += `export default {\n`;
     for (const name of exportEntries) {
         output += `    ${name},\n`;
@@ -114,7 +96,6 @@ for (const iconSet of ICON_SETS) {
     console.log(`✓ ${iconSet.name}: ${htmlFiles.length} icons → ${iconSet.output}`);
 }
 
-// Clean up test script if it exists
 if (fs.existsSync('scripts/test-compile.mjs')) {
     fs.unlinkSync('scripts/test-compile.mjs');
 }

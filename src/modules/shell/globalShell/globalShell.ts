@@ -13,7 +13,6 @@ export default class GlobalShell extends LightningElement {
     @api verticalNav = false;
 
     handleNavigate(event: AppEvent<'navigate'>) {
-        // Prevent the original child event from continuing to bubble, then relay once.
         event.stopPropagation();
         this.dispatchEvent(
             new CustomEvent<EventDetails['navigate']>('navigate', {
